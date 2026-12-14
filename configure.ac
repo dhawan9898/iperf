@@ -73,6 +73,36 @@ AC_ARG_ENABLE([profiling],
     AS_HELP_STRING([--enable-profiling], [Enable iperf3 profiling binary]))
 AM_CONDITIONAL([ENABLE_PROFILING], [test x$enable_profiling = xyes])
 
+# Optional ncurses traffic-generator front end (iperf3-tui)
+AC_ARG_ENABLE([tui],
+    AS_HELP_STRING([--disable-tui], [Do not build the iperf3-tui terminal front end (needs ncurses)]),
+    [], [enable_tui=check])
+TUI_LIBS=
+have_tui=no
+if test "x$enable_tui" != xno; then
+    tui_save_LIBS="$LIBS"
+    LIBS=
+    AC_SEARCH_LIBS([initscr], [ncursesw ncurses curses], [have_tui=yes])
+    if test "x$have_tui" = xyes; then
+        # Some distributions split the terminfo layer into libtinfo.
+        AC_SEARCH_LIBS([curs_set], [tinfow tinfo], [], [have_tui=no])
+    fi
+    if test "x$have_tui" = xyes; then
+        AC_CHECK_HEADERS([ncursesw/curses.h ncursesw.h ncurses/curses.h ncurses.h curses.h],
+                         [tui_have_header=yes; break])
+        test "x$tui_have_header" = xyes || have_tui=no
+    fi
+    if test "x$have_tui" = xyes; then
+        TUI_LIBS="$LIBS"
+    fi
+    LIBS="$tui_save_LIBS"
+    if test "x$enable_tui" = xyes && test "x$have_tui" = xno; then
+        AC_MSG_ERROR([--enable-tui given but no usable ncurses library/headers found])
+    fi
+fi
+AC_SUBST([TUI_LIBS])
+AM_CONDITIONAL([ENABLE_TUI], [test x$have_tui = xyes])
+
 # Check for the math library (needed by cjson on some platforms)
 AC_SEARCH_LIBS(floor, [m], [], [
 echo "floor()"

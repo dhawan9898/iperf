@@ -1,5 +1,8 @@
 lib_LTLIBRARIES         = libiperf.la                                   # Build and install an iperf library
 bin_PROGRAMS            = iperf3                                        # Build and install an iperf binary
+if ENABLE_TUI
+bin_PROGRAMS           += iperf3-tui                                    # Interactive traffic-generator front end
+endif
 if ENABLE_PROFILING
 noinst_PROGRAMS         = t_timer t_units t_uuid t_api t_auth iperf3_profile   # Build, but don't install the test programs and a profiled version of iperf3
 else
@@ -53,6 +56,13 @@ iperf3_CFLAGS           = -g
 iperf3_LDADD            = libiperf.la
 iperf3_LDFLAGS          = -g
 
+# Interactive ncurses front end; drives the iperf3 binary via --json-stream
+# and reuses cJSON / unit parsing from libiperf.
+iperf3_tui_SOURCES      = iperf3_tui.c
+iperf3_tui_CFLAGS       = -g
+iperf3_tui_LDADD        = libiperf.la $(TUI_LIBS)
+iperf3_tui_LDFLAGS      = -g
+
 if ENABLE_PROFILING
 # If the iperf-profiled-binary is enabled
 # Specify the sources and various flags for the profiled iperf binary. This
@@ -101,7 +111,7 @@ TESTS                   = \
                         t_api \
 			t_auth
 
-dist_man_MANS          = iperf3.1 libiperf.3
+dist_man_MANS          = iperf3.1 libiperf.3 iperf3-tui.1
 
 install-exec-hook:
 	if test -n "$(LDCONFIG)"; then $(LDCONFIG) || true; fi

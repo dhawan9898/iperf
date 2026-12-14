@@ -370,6 +370,8 @@ struct iperf_test
     int       forceflush; /* --forceflush - flushing output at every interval */
     int	      multisend;
     int	      repeating_payload;                /* --repeating-payload */
+    unsigned char *payload_pattern;             /* --payload-pattern (decoded bytes) */
+    size_t    payload_pattern_len;
     int       timestamps;			/* --timestamps */
     char     *timestamp_format;
     int       mptcp;				/* -m, --mptcp */

@@ -60,7 +60,9 @@ Building iperf3
 
 ### Prerequisites: ###
 
-None.
+None for iperf3 itself. The optional `iperf3-tui` front end needs the
+ncurses development package (e.g. `libncurses-dev` on Debian/Ubuntu,
+`ncurses-devel` on Fedora/RHEL).
 
 ### Building ###
 
@@ -89,6 +91,37 @@ These flags include:
 
     -Z, --zerocopy            use a 'zero copy' sendfile() method of sending data
     -A, --affinity n/n,m      set CPU affinity
+
+Interactive traffic generator (iperf3-tui)
+-------------------------------------------
+
+When ncurses (wide-character build) is available, `make` also builds
+`iperf3-tui`, a full-screen terminal front end that drives iperf3 like
+a packet/traffic generator console:
+
+    iperf3 -s                     # on the far end
+    iperf3-tui -c <server>        # on the generating host
+
+* Pick protocol (TCP / UDP / SCTP), direction (upload, download,
+  bidirectional), parallel flows, duration / byte / packet count,
+  target bitrate (with bursts), packet or block size, DSCP class or raw
+  TOS, don't-fragment, socket buffer, MSS, congestion control and more.
+* Choose what data to inject: random, iperf2-style ASCII, all zeros,
+  all ones, alternating 0x55/0xAA, a custom hex or text pattern
+  (`--payload-pattern`), or the contents of a file.
+* Live throughput graphs (TX and RX), counters (bytes, packets,
+  retransmits, RTT, cwnd, jitter, loss), a per-flow table, an event log
+  and the exact iperf3 command line being run.
+* Built-in presets (bulk TCP, UDP line rate, 64-byte PPS stress, jumbo
+  frames, VoIP/EF, video/AF41, compression probe, SCTP) and named
+  profiles saved under `~/.config/iperf3-tui`.
+
+Build with `--disable-tui` to skip it. See `iperf3-tui(1)` for keys and
+options. The new iperf3 option it relies on for custom payloads is
+also usable directly:
+
+    iperf3 -c <server> --payload-pattern hex:de:ad:be:ef
+    iperf3 -c <server> -u -b 10M --payload-pattern text:HELLO
 
 Bug and Security Reports
 ------------------------

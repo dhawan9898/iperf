@@ -3,19 +3,22 @@
 /* Can bind to device via SO_BINDTODEVICE or IP_BOUND_IF. */
 #undef CAN_BIND_TO_DEVICE
 
-/* Define to 1 if you have the 'clock_gettime' function. */
+/* Define to 1 if you have the `clock_gettime' function. */
 #undef HAVE_CLOCK_GETTIME
 
-/* Define to 1 if you have the 'clock_nanosleep' function. */
+/* Define to 1 if you have the `clock_nanosleep' function. */
 #undef HAVE_CLOCK_NANOSLEEP
 
-/* Define to 1 if you have the 'cpuset_setaffinity' function. */
+/* Define to 1 if you have the `cpuset_setaffinity' function. */
 #undef HAVE_CPUSET_SETAFFINITY
 
 /* Have CPU affinity support. */
 #undef HAVE_CPU_AFFINITY
 
-/* Define to 1 if you have the 'daemon' function. */
+/* Define to 1 if you have the <curses.h> header file. */
+#undef HAVE_CURSES_H
+
+/* Define to 1 if you have the `daemon' function. */
 #undef HAVE_DAEMON
 
 /* Define to 1 if you have the <dlfcn.h> header file. */
@@ -30,7 +33,7 @@
 /* Have IPv6 flowlabel support. */
 #undef HAVE_FLOWLABEL
 
-/* Define to 1 if you have the 'getline' function. */
+/* Define to 1 if you have the `getline' function. */
 #undef HAVE_GETLINE
 
 /* Define to 1 if you have the <inttypes.h> header file. */
@@ -57,8 +60,20 @@
 /* Have MSG_TRUNC recv option. */
 #undef HAVE_MSG_TRUNC
 
-/* Define to 1 if you have the 'nanosleep' function. */
+/* Define to 1 if you have the `nanosleep' function. */
 #undef HAVE_NANOSLEEP
+
+/* Define to 1 if you have the <ncursesw/curses.h> header file. */
+#undef HAVE_NCURSESW_CURSES_H
+
+/* Define to 1 if you have the <ncursesw.h> header file. */
+#undef HAVE_NCURSESW_H
+
+/* Define to 1 if you have the <ncurses/curses.h> header file. */
+#undef HAVE_NCURSES_CURSES_H
+
+/* Define to 1 if you have the <ncurses.h> header file. */
+#undef HAVE_NCURSES_H
 
 /* Define to 1 if you have the <netinet/sctp.h> header file. */
 #undef HAVE_NETINET_SCTP_H
@@ -72,16 +87,16 @@
 /* Have PTHREAD_PRIO_INHERIT. */
 #undef HAVE_PTHREAD_PRIO_INHERIT
 
-/* Define to 1 if you have the 'sched_setaffinity' function. */
+/* Define to 1 if you have the `sched_setaffinity' function. */
 #undef HAVE_SCHED_SETAFFINITY
 
 /* Have SCTP support. */
 #undef HAVE_SCTP_H
 
-/* Define to 1 if you have the 'sendfile' function. */
+/* Define to 1 if you have the `sendfile' function. */
 #undef HAVE_SENDFILE
 
-/* Define to 1 if you have the 'SetProcessAffinityMask' function. */
+/* Define to 1 if you have the `SetProcessAffinityMask' function. */
 #undef HAVE_SETPROCESSAFFINITYMASK
 
 /* Have SHUT_WR socket shutdown option. */
@@ -114,7 +129,7 @@
 /* Define to 1 if you have the <string.h> header file. */
 #undef HAVE_STRING_H
 
-/* Define to 1 if the system has the type 'struct sctp_assoc_value'. */
+/* Define to 1 if the system has the type `struct sctp_assoc_value'. */
 #undef HAVE_STRUCT_SCTP_ASSOC_VALUE
 
 /* Define to 1 if you have the <sys/endian.h> header file. */
@@ -178,7 +193,7 @@
    your system. */
 #undef PTHREAD_CREATE_JOINABLE
 
-/* Define to 1 if all of the C89 standard headers exist (not just the ones
+/* Define to 1 if all of the C90 standard headers exist (not just the ones
    required in a freestanding environment). This macro is provided for
    backward compatibility; new code need not use it. */
 #undef STDC_HEADERS
@@ -186,5 +201,5 @@
 /* Version number of package */
 #undef VERSION
 
-/* Define to empty if 'const' does not conform to ANSI C. */
+/* Define to empty if `const' does not conform to ANSI C. */
 #undef const

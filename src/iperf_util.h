@@ -36,6 +36,12 @@ int readentropy(void *out, size_t outsize);
 
 void fill_with_repeating_pattern(void *out, size_t outsize);
 
+int parse_payload_pattern(const char *spec, unsigned char **out, size_t *outlen);
+
+void fill_with_user_pattern(void *out, size_t outsize, const unsigned char *pattern, size_t patlen);
+
+char *payload_pattern_to_hex_spec(const unsigned char *pattern, size_t patlen);
+
 void make_cookie(char *);
 
 int is_closed(int);

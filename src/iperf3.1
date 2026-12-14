@@ -532,6 +532,19 @@ It might help to test and reveal problems in networking gear with hardware
 compression (including some WiFi access points), where iperf2 and iperf3
 perform differently, just based on payload entropy.
 .TP
+.BR --payload-pattern " \fIspec\fR"
+Fill the payload with a repeating user supplied byte pattern instead of
+random bytes.
+\fIspec\fR is either \fBhex:\fR followed by hex digits (for example
+\fBhex:deadbeef\fR or \fBhex:de:ad:be:ef\fR) or \fBtext:\fR followed
+by a literal string.
+Patterns are limited to 1024 bytes.
+In reverse and bidirectional mode the pattern is sent to the server so that
+it is used for server-sent data too.
+For UDP the iperf3 packet header (sequence number, timestamp) still occupies
+the first bytes of each datagram.
+Cannot be combined with \fB--repeating-payload\fR or \fB-F\fR.
+.TP
 .BR --dont-fragment
 Set the IPv4 Don't Fragment (DF) bit on outgoing packets.
 Only applicable to tests doing UDP over IPv4.

@@ -588,6 +588,22 @@ iperf_set_test_repeating_payload(struct iperf_test *ipt, int repeating_payload)
     ipt->repeating_payload = repeating_payload;
 }
 
+int
+iperf_set_test_payload_pattern(struct iperf_test *ipt, const char *spec)
+{
+    unsigned char *pat = NULL;
+    size_t len = 0;
+
+    if (spec != NULL && parse_payload_pattern(spec, &pat, &len) < 0) {
+        i_errno = IEPAYLOADPATTERN;
+        return -1;
+    }
+    free(ipt->payload_pattern);
+    ipt->payload_pattern = pat;
+    ipt->payload_pattern_len = len;
+    return 0;
+}
+
 void
 iperf_set_test_timestamps(struct iperf_test *ipt, int timestamps)
 {
@@ -1147,6 +1163,7 @@ iperf_parse_arguments(struct iperf_test *test, int argc, char **argv)
         {"omit", required_argument, NULL, 'O'},
         {"file", required_argument, NULL, 'F'},
         {"repeating-payload", no_argument, NULL, OPT_REPEATING_PAYLOAD},
+        {"payload-pattern", required_argument, NULL, OPT_PAYLOAD_PATTERN},
         {"timestamps", optional_argument, NULL, OPT_TIMESTAMPS},
 #if defined(HAVE_CPU_AFFINITY)
         {"affinity", required_argument, NULL, 'A'},
@@ -1569,6 +1586,11 @@ iperf_parse_arguments(struct iperf_test *test, int argc, char **argv)
                 test->repeating_payload = 1;
                 client_flag = 1;
                 break;
+            case OPT_PAYLOAD_PATTERN:
+                if (iperf_set_test_payload_pattern(test, optarg) < 0)
+                    return -1;
+                client_flag = 1;
+                break;
             case OPT_TIMESTAMPS:
                 iperf_set_test_timestamps(test, 1);
 		if (optarg) {
@@ -1937,6 +1959,13 @@ iperf_parse_arguments(struct iperf_test *test, int argc, char **argv)
      */
     if (test->diskfile_name != (char*) 0 && test->protocol->id == Pudp) {
         i_errno = IEUDPFILETRANSFER;
+        return -1;
+    }
+
+    /* A user payload pattern is exclusive with the other payload sources. */
+    if (test->payload_pattern != NULL &&
+        (test->repeating_payload || test->diskfile_name != (char*) 0)) {
+        i_errno = IEPAYLOADPATTERN;
         return -1;
     }
 
@@ -2505,6 +2534,13 @@ send_parameters(struct iperf_test *test)
 	    cJSON_AddNumberToObject(j, "udp_counters_64bit", iperf_get_test_udp_counters_64bit(test));
 	if (test->repeating_payload)
 	    cJSON_AddNumberToObject(j, "repeating_payload", test->repeating_payload);
+	if (test->payload_pattern) {
+	    char *ps = payload_pattern_to_hex_spec(test->payload_pattern, test->payload_pattern_len);
+	    if (ps) {
+		cJSON_AddStringToObject(j, "payload_pattern", ps);
+		free(ps);
+	    }
+	}
 	if (test->zerocopy)
 	    cJSON_AddNumberToObject(j, "zerocopy", test->zerocopy);
 #if defined(HAVE_DONT_FRAGMENT)
@@ -2786,6 +2822,12 @@ get_parameters(struct iperf_test *test)
 	    iperf_set_test_udp_counters_64bit(test, 1);
 	if ((j_p = iperf_cJSON_GetObjectItemType(j, "repeating_payload", cJSON_Number)) != NULL)
 	    test->repeating_payload = 1;
+	if ((j_p = iperf_cJSON_GetObjectItemType(j, "payload_pattern", cJSON_String)) != NULL) {
+	    if (iperf_set_test_payload_pattern(test, j_p->valuestring) < 0) {
+		cJSON_Delete(j);
+		return -1;
+	    }
+	}
 	if ((j_p = iperf_cJSON_GetObjectItemType(j, "zerocopy", cJSON_Number)) != NULL){
             test->zerocopy = (j_p->valueint) ? 1: 0;
         }
@@ -3632,6 +3674,7 @@ iperf_free_test(struct iperf_test *test)
     free(test->settings);
     if (test->title)
 	free(test->title);
+    free(test->payload_pattern);
     if (test->extra_data)
 	free(test->extra_data);
     if (test->congestion)
@@ -3841,6 +3884,10 @@ iperf_reset_test(struct iperf_test *test)
 	free(test->title);
 	test->title = NULL;
     }
+    free(test->payload_pattern);
+    test->payload_pattern = NULL;
+    test->payload_pattern_len = 0;
+    test->repeating_payload = 0;
     if (test->extra_data) {
 	free(test->extra_data);
 	test->extra_data = NULL;
@@ -5078,7 +5125,10 @@ iperf_new_stream(struct iperf_test *test, int s, int sender)
         sp->diskfile_fd = -1;
 
     /* Initialize stream */
-    if (test->repeating_payload)
+    if (test->payload_pattern)
+        fill_with_user_pattern(sp->buffer, test->settings->blksize,
+                               test->payload_pattern, test->payload_pattern_len);
+    else if (test->repeating_payload)
         fill_with_repeating_pattern(sp->buffer, test->settings->blksize);
     else
         ret = readentropy(sp->buffer, test->settings->blksize);

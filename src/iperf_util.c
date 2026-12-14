@@ -670,3 +670,111 @@ state_to_text(signed char state)
 
     return txt;
 }
+
+
+#define PAYLOAD_PATTERN_MAX 1024  /* keeps the hex form well inside MAX_PARAMS_JSON_STRING */
+
+static int
+hexval(int c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+/*
+ * Parse a --payload-pattern specification into raw bytes.
+ *   hex:DEADBEEF     -> bytes de ad be ef (whitespace, ':' and '-' between bytes ignored,
+ *                       an optional leading 0x is accepted)
+ *   text:Hello       -> the literal ASCII/UTF-8 bytes "Hello"
+ * Returns 0 on success (caller frees *out), -1 on error.
+ */
+int
+parse_payload_pattern(const char *spec, unsigned char **out, size_t *outlen)
+{
+    unsigned char *buf;
+    size_t n = 0;
+
+    if (spec == NULL || out == NULL || outlen == NULL)
+        return -1;
+
+    if (strncmp(spec, "text:", 5) == 0) {
+        const char *t = spec + 5;
+        n = strlen(t);
+        if (n == 0 || n > PAYLOAD_PATTERN_MAX)
+            return -1;
+        buf = malloc(n);
+        if (buf == NULL)
+            return -1;
+        memcpy(buf, t, n);
+    } else if (strncmp(spec, "hex:", 4) == 0) {
+        const char *h = spec + 4;
+        int hi = -1;
+
+        if (h[0] == '0' && (h[1] == 'x' || h[1] == 'X'))
+            h += 2;
+        buf = malloc(strlen(h) / 2 + 1);
+        if (buf == NULL)
+            return -1;
+        for (; *h; h++) {
+            int v;
+            if (*h == ' ' || *h == ':' || *h == '-' || *h == '\t') {
+                if (hi >= 0) { free(buf); return -1; }   /* split nibble */
+                continue;
+            }
+            v = hexval((unsigned char)*h);
+            if (v < 0) { free(buf); return -1; }
+            if (hi < 0) {
+                hi = v;
+            } else {
+                if (n >= PAYLOAD_PATTERN_MAX) { free(buf); return -1; }
+                buf[n++] = (unsigned char)((hi << 4) | v);
+                hi = -1;
+            }
+        }
+        if (hi >= 0 || n == 0) { free(buf); return -1; }
+    } else {
+        return -1;
+    }
+
+    *out = buf;
+    *outlen = n;
+    return 0;
+}
+
+/*
+ * Fill a buffer by repeating a user supplied byte pattern.
+ */
+void
+fill_with_user_pattern(void *out, size_t outsize, const unsigned char *pattern, size_t patlen)
+{
+    unsigned char *b = (unsigned char *)out;
+    size_t i;
+
+    if (!outsize || !patlen)
+        return;
+    for (i = 0; i < outsize; i++)
+        b[i] = pattern[i % patlen];
+}
+
+/*
+ * Encode a pattern as a "hex:..." spec (used to ship it to the server). Caller frees.
+ */
+char *
+payload_pattern_to_hex_spec(const unsigned char *pattern, size_t patlen)
+{
+    static const char digits[] = "0123456789abcdef";
+    char *s = malloc(4 + patlen * 2 + 1);
+    size_t i;
+
+    if (s == NULL)
+        return NULL;
+    memcpy(s, "hex:", 4);
+    for (i = 0; i < patlen; i++) {
+        s[4 + 2 * i] = digits[pattern[i] >> 4];
+        s[4 + 2 * i + 1] = digits[pattern[i] & 0xf];
+    }
+    s[4 + patlen * 2] = '\0';
+    return s;
+}

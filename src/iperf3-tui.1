@@ -1,0 +1,100 @@
+.TH IPERF3-TUI 1 "December 2026" ESnet "User Manuals"
+.SH NAME
+iperf3-tui \- interactive traffic generator console for iperf3
+.SH SYNOPSIS
+.B iperf3-tui
+[\fB\-c\fR \fIhost\fR] [\fB\-p\fR \fIport\fR] [\fB\-P\fR \fIprofile\fR]
+[\fB\-I\fR \fIiperf3\fR] [\fB\-\-print\-command\fR]
+.SH DESCRIPTION
+.B iperf3-tui
+is a full-screen terminal front end that turns
+.BR iperf3 (1)
+into an interactive packet/traffic generator.
+A configuration form on the left selects the protocol (TCP, UDP, SCTP),
+direction (upload, download, bidirectional), number of parallel flows,
+duration or volume, target bitrate, packet/block size, DSCP marking,
+payload pattern and transport tuning options.
+The right-hand side shows live throughput graphs, counters
+(bytes, packets, retransmits, RTT, jitter, loss), a per-flow table
+and an event log, while the exact iperf3 command being run is shown at
+the bottom of the screen.
+.PP
+Tests are executed by running the iperf3 binary with
+.B \-\-json\-stream
+and reading its events, so a remote
+.B iperf3 \-s
+server is required as with any iperf3 client.
+.SS Payload patterns
+Random (default), the iperf2-style repeating ASCII digits
+(\fB\-\-repeating\-payload\fR), all-zero, all-one, alternating 0x55/0xAA,
+a custom hex or text pattern (\fB\-\-payload\-pattern\fR), or the contents
+of a file (\fB\-F\fR, TCP/SCTP upload only).
+For download and bidirectional tests with a custom pattern the server
+must also be built with \fB\-\-payload\-pattern\fR support.
+.SH OPTIONS
+.TP
+.BR \-c ", " \-\-client " \fIhost\fR"
+Preset the server host (default 127.0.0.1).
+.TP
+.BR \-p ", " \-\-port " \fIport\fR"
+Preset the server port (default 5201).
+.TP
+.BR \-P ", " \-\-profile " \fIname\fR"
+Load a profile previously saved from the UI.
+.TP
+.BR \-I ", " \-\-iperf3 " \fIpath\fR"
+iperf3 binary to execute.
+By default the
+.B IPERF3_BIN
+environment variable is used, then an iperf3 next to iperf3-tui, then
+the one found in
+.BR PATH .
+.TP
+.B \-\-print\-command
+Print the iperf3 command line that the given options/profile would run and exit.
+.TP
+.BR \-h ", " \-\-help
+Show usage.
+.TP
+.BR \-v ", " \-\-version
+Show version.
+.SH KEYS
+.TP
+.B Up/Down, j/k, PgUp/PgDn
+Move between settings; settings that do not apply to the current
+protocol are dimmed and skipped.
+.TP
+.B Left/Right, Space
+Cycle a choice or toggle a switch.
+.TP
+.B Enter
+Edit a text or numeric value (Esc cancels).
+.TP
+.B F5, r
+Start the test.
+.TP
+.B F6, s
+Stop the running test; iperf3 still delivers its final summary.
+.TP
+.B p
+Choose a built-in preset (bulk TCP, UDP line rate, 64-byte PPS stress,
+jumbo frames, VoIP/EF, video/AF41, compression probe, SCTP, ...).
+.TP
+.B w, o
+Save or open a named profile.
+.TP
+.B d
+Reset settings to defaults.
+.TP
+.B ?, F1
+Help.
+.TP
+.B q, F10
+Quit.
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/iperf3-tui/*.profile
+Saved profiles (default \fI~/.config/iperf3-tui\fR), one
+\fIkey\fR=\fIvalue\fR per line.
+.SH SEE ALSO
+.BR iperf3 (1)
