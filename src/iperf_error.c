@@ -210,6 +210,9 @@ iperf_strerror(int int_errno)
         case IEBADTOS:
             snprintf(errstr, len, "bad TOS value (must be between 0 and 255 inclusive)");
             break;
+        case IEPAYLOADPATTERN:
+            snprintf(errstr, len, "bad payload pattern (use hex:<hex digits> or text:<string>, at most 1024 bytes; not combinable with --repeating-payload or -F)");
+            break;
         case IEBADDSCP:
             snprintf(errstr, len, "bad DSCP value (numeric: 0-63 inclusive, symbolic: one of [af11-13, af21-23, af31-33, af41-43, cs1-7, ef, va, lowdelay, throughput, reliability])");
             break;

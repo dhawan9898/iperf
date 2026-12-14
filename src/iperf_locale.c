@@ -224,6 +224,8 @@ const char usage_longstr[] = "Usage: iperf3 [-s|-c host] [options]\n"
                            "  --gsro                    enable UDP GSO/GRO on both client and server (client-only option)\n"
                            "  --repeating-payload       use repeating pattern in payload, instead of\n"
                            "                            randomized payload (like in iperf2)\n"
+                           "  --payload-pattern spec    fill payload with a repeating user pattern:\n"
+                           "                            hex:<hexbytes> (e.g. hex:deadbeef) or text:<str>\n"
 #if defined(HAVE_DONT_FRAGMENT)
                            "  --dont-fragment           set IPv4 Don't Fragment flag\n"
 #endif /* HAVE_DONT_FRAGMENT */

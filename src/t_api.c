@@ -29,6 +29,7 @@
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "iperf.h"
@@ -37,6 +38,7 @@
 #include "version.h"
 
 #include "units.h"
+#include "iperf_util.h"
 
 int test_iperf_set_test_bind_port(struct iperf_test *test)
 {
@@ -54,6 +56,41 @@ int test_iperf_set_mss(struct iperf_test *test)
     iperf_set_test_mss(test, 535);
     mss = iperf_get_test_mss(test);
     assert(mss == 535);
+    return 0;
+}
+
+int test_payload_pattern(struct iperf_test *test)
+{
+    unsigned char *pat = NULL;
+    unsigned char buf[10];
+    size_t len = 0;
+    char *spec;
+
+    assert(parse_payload_pattern("hex:DEad:be-ef", &pat, &len) == 0);
+    assert(len == 4 && pat[0] == 0xde && pat[1] == 0xad && pat[2] == 0xbe && pat[3] == 0xef);
+    fill_with_user_pattern(buf, sizeof(buf), pat, len);
+    assert(buf[4] == 0xde && buf[9] == 0xad);
+    spec = payload_pattern_to_hex_spec(pat, len);
+    assert(spec != NULL && strcmp(spec, "hex:deadbeef") == 0);
+    free(spec);
+    free(pat);
+
+    assert(parse_payload_pattern("hex:0x00ff", &pat, &len) == 0 && len == 2 && pat[1] == 0xff);
+    free(pat);
+    assert(parse_payload_pattern("text:AB", &pat, &len) == 0 && len == 2 && pat[0] == 'A');
+    free(pat);
+
+    /* rejects: odd digit count, split nibble, bad digits, empty, no prefix */
+    assert(parse_payload_pattern("hex:abc", &pat, &len) < 0);
+    assert(parse_payload_pattern("hex:a:bc", &pat, &len) < 0);
+    assert(parse_payload_pattern("hex:zz", &pat, &len) < 0);
+    assert(parse_payload_pattern("hex:", &pat, &len) < 0);
+    assert(parse_payload_pattern("text:", &pat, &len) < 0);
+    assert(parse_payload_pattern("deadbeef", &pat, &len) < 0);
+
+    assert(iperf_set_test_payload_pattern(test, "text:xyz") == 0);
+    assert(iperf_set_test_payload_pattern(test, "hex:1") < 0);
+    assert(iperf_set_test_payload_pattern(test, NULL) == 0);
     return 0;
 }
 
@@ -81,6 +118,8 @@ main(int argc, char **argv)
     ret = test_iperf_set_test_bind_port(test);
 
     ret += test_iperf_set_mss(test);
+
+    ret += test_payload_pattern(test);
 
     iperf_free_test(test);
 
