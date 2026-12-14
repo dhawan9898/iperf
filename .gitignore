@@ -31,3 +31,6 @@ examples/Makefile
 examples/mic
 examples/mis
 .vscode/
+src/iperf3-tui
+src/*.log
+src/*.trs
